@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title> countdown timer</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, rgb(11, 11, 41), rgb(16, 2, 70));
+      margin: 0;
+      padding: 1rem;
+    }
+
+    .game-container {
+      background: rgba(10, 10, 25, 0.5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 2.5rem;
+      padding: 2rem 2rem 2.5rem 2rem;
+      box-shadow: 0 20px 30px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      width: min(100%, 550px);
+      transition: all 0.2s;
+    }
+
+    h1 {
+      text-align: center;
+      font-weight: 350;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      font-size: 2.1rem;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 0.5rem;
+    }
+
+    .subhead {
+      text-align: center;
+      color: rgba(220, 220, 255, 0.5);
+      letter-spacing: 2px;
+      margin-bottom: 2rem;
+      font-size: 1rem;
+    }
+
+    /* timer display */
+    .timer-display {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 3rem;
+      padding: 2rem 1rem;
+      margin: 1rem 0 2rem 0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
+      backdrop-filter: blur(2px);
+      text-align: center;
+    }
+
+    .time {
+      font-size: 5rem;
+      font-weight: 400;
+      color: #f0f0f0;
+      text-shadow: 0 0 10px rgba(255,255,255,0.3);
+      line-height: 1.2;
+      letter-spacing: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-message {
+      font-size: 1.5rem;
+      color: #ffb8b8;
+      margin-top: 0.8rem;
+      min-height: 2.5rem;
+    }
+
+    /* input row */
+    .input-row {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin: 1.5rem 0 2rem 0;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .input-group label {
+      color: #b0b0ff;
+      font-size: 1rem;
+      letter-spacing: 1px;
+    }
+
+    .input-group input {
+      background: rgba(20, 15, 35, 0.8);
+      border: 2px solid rgba(220, 230, 255, 0.2);
+      border-radius: 40px;
+      padding: 0.8rem 1.2rem;
+      width: 110px;
+      font-size: 1.6rem;
+      color: white;
+      text-align: center;
+      outline: none;
+      transition: all 0.15s ease;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .input-group input:focus {
+      border-color: rgba(255, 255, 255, 0.5);
+      background: rgba(30, 25, 50, 0.9);
+    }
+
+    .input-group input[type=number]::-webkit-inner-spin-button,
+    .input-group input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .input-group input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    /* buttons */
+    .button-row {
+      display: flex;
+      justify-content: center;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      margin: 1rem 0 1.5rem 0;
+    }
+
+    .control-btn {
+      background: rgba(25, 20, 45, 0.8);
+      border: 2px solid rgba(220, 230, 255, 0.2);
+      border-radius: 60px;
+      padding: 0.8rem 2rem;
+      font-size: 1.4rem;
+      font-weight: 400;
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5);
+      border: none;
+    }
+
+    .control-btn:hover:not(:disabled) {
+      background: rgba(50, 45, 80, 0.9);
+      border-color: rgba(255, 255, 255, 0.45);
+      transform: scale(1.02);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7);
+    }
+
+    .control-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .control-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .reset-btn {
+      background: rgba(100, 70, 70, 0.3);
+    }
+
+    .footer-note {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.2);
+      font-size: 0.9rem;
+      margin-top: 1.8rem;
+      letter-spacing: 2px;
+    }
+
+    /* responsive */
+    @media (max-width: 500px) {
+      .game-container {
+        padding: 1.5rem 1.2rem 2rem 1.2rem;
+        border-radius: 2rem;
+      }
+      h1 {
+        font-size: 1.8rem;
+      }
+      .time {
+        font-size: 3.5rem;
+        letter-spacing: 3px;
+      }
+      .input-group input {
+        width: 90px;
+        font-size: 1.4rem;
+        padding: 0.6rem 0.8rem;
+      }
+      .control-btn {
+        font-size: 1.2rem;
+        padding: 0.6rem 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <h1>◈ COUNTDOWN ◈</h1>
+    <div class="subhead">set minutes & seconds</div>
+
+    <div class="timer-display">
+      <div class="time" id="timerDisplay">00:00</div>
+      <div class="timer-message" id="timerMessage"></div>
+    </div>
+
+    <div class="input-row">
+      <div class="input-group">
+        <label>minutes</label>
+        <input type="number" id="minutesInput" min="0" max="59" value="1" step="1">
+      </div>
+      <div class="input-group">
+        <label>seconds</label>
+        <input type="number" id="secondsInput" min="0" max="59" value="0" step="1">
+      </div>
+    </div>
+
+    <div class="button-row">
+      <button class="control-btn" id="startBtn">▶ START</button>
+      <button class="control-btn" id="pauseBtn">⏸ PAUSE</button>
+      <button class="control-btn reset-btn" id="resetBtn">↻ RESET</button>
+    </div>
+
+    <div class="footer-note">✧ set · start · track ✧</div>
+  </div>
+
+  <script>
+    (function() {
+      // DOM elements
+      const timerDisplay = document.getElementById('timerDisplay');
+      const timerMessage = document.getElementById('timerMessage');
+      const minutesInput = document.getElementById('minutesInput');
+      const secondsInput = document.getElementById('secondsInput');
+      const startBtn = document.getElementById('startBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const resetBtn = document.getElementById('resetBtn');
+
+      // State
+      let totalSeconds = 0;          // current remaining seconds
+      let initialTotalSeconds = 0;   // saved for reset
+      let timerInterval = null;
+      let isRunning = false;
+      let isPaused = false;
+
+      // Helper: format mm:ss with leading zeros
+      function formatTime(secs) {
+        const mins = Math.floor(secs / 60);
+        const remainingSecs = secs % 60;
+        return `${mins.toString().padStart(2, '0')}:${remainingSecs.toString().padStart(2, '0')}`;
+      }
+
+      // Update display based on totalSeconds
+      function updateDisplay() {
+        timerDisplay.textContent = formatTime(totalSeconds);
+      }
+
+      // Clear message when timer not zero
+      function clearMessageIfNeeded() {
+        if (totalSeconds > 0 && timerMessage.textContent === "⏰ TIME'S UP!") {
+          timerMessage.textContent = '';
+        }
+      }
+
+      // Load values from inputs into totalSeconds (and initialTotalSeconds)
+      function loadFromInputs() {
+        let mins = parseInt(minutesInput.value, 10) || 0;
+        let secs = parseInt(secondsInput.value, 10) || 0;
+
+        // clamp
+        mins = Math.min(59, Math.max(0, mins));
+        secs = Math.min(59, Math.max(0, secs));
+        minutesInput.value = mins;
+        secondsInput.value = secs;
+
+        const newTotal = mins * 60 + secs;
+        totalSeconds = newTotal;
+        initialTotalSeconds = newTotal;
+        updateDisplay();
+        clearMessageIfNeeded();
+      }
+
+      // Stop timer (clear interval, update state)
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        isRunning = false;
+        isPaused = false;
+      }
+
+      // Start countdown
+      function startCountdown() {
+        if (isRunning) return; // already running
+
+        // If timer is at zero, reload from inputs?
+        if (totalSeconds <= 0) {
+          loadFromInputs();
+          if (totalSeconds <= 0) {
+            timerMessage.textContent = '⚠️ set a positive time';
+            return;
+          }
+        }
+
+        // Clear any previous finish message
+        if (timerMessage.textContent === "⏰ TIME'S UP!") {
+          timerMessage.textContent = '';
+        }
+
+        isRunning = true;
+        isPaused = false;
+
+        timerInterval = setInterval(() => {
+          if (totalSeconds > 0) {
+            totalSeconds--;
+            updateDisplay();
+          }
+
+          if (totalSeconds === 0) {
+            // time's up
+            stopTimer();
+            timerDisplay.textContent = formatTime(0);
+            timerMessage.textContent = "⏰ TIME'S UP!";
+          }
+        }, 1000);
+      }
+
+      // Pause countdown
+      function pauseCountdown() {
+        if (!isRunning) return;
+        stopTimer(); // stops interval, sets isRunning=false, isPaused=false
+        isPaused = true; // we want to indicate paused state
+        // but we also want to keep the current time
+      }
+
+      // Reset to initial values (from inputs)
+      function resetCountdown() {
+        stopTimer();
+        loadFromInputs(); // sets totalSeconds and initial from inputs
+        timerMessage.textContent = '';
+        isPaused = false;
+      }
+
+      // Event listeners
+      startBtn.addEventListener('click', () => {
+        // If paused, just start from current totalSeconds
+        // If not running, load inputs if totalSeconds is zero? Actually start should use current totalSeconds.
+        // But if totalSeconds is zero, we should load from inputs.
+        if (totalSeconds === 0) {
+          loadFromInputs();
+          if (totalSeconds === 0) {
+            timerMessage.textContent = '⚠️ enter time > 0';
+            return;
+          }
+        }
+        startCountdown();
+      });
+
+      pauseBtn.addEventListener('click', pauseCountdown);
+
+      resetBtn.addEventListener('click', resetCountdown);
+
+      // When inputs change, update initial values (but not if timer is running)
+      minutesInput.addEventListener('input', () => {
+        if (!isRunning) {
+          loadFromInputs();
+        }
+      });
+      secondsInput.addEventListener('input', () => {
+        if (!isRunning) {
+          loadFromInputs();
+        }
+      });
+
+      // Initial load
+      loadFromInputs();
+    })();
+  </script>
+</body>
+</html>
